@@ -183,21 +183,36 @@
     nav button[aria-current="page"] { color: var(--accent-text); font-weight: 700; }
 
     #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; width: max-content; max-width: min(390px, calc(100vw - 28px)); background: var(--text); color: var(--page); border-radius: 12px; padding: 11px 16px; font-weight: 600; font-size: 13px; text-align: center; }
-    @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; outline: 6px solid var(--accent-soft); } }
+    @media (prefers-reduced-motion: reduce) { summary .chev { transition: none; } .mic.on { animation: none; outline: 6px solid var(--accent-soft); } }
   
     .btn.add-now {width:auto;display:flex;align-items:center;gap:6px;font-size:15px;box-shadow:0 4px 14px #0003;flex:none}
     nav [data-page="add"] {color:var(--accent-text);font-weight:800;font-size:12px;padding-top:0}
     nav [data-page="add"] .ic {margin-top:-15px;background:var(--accent);color:var(--on-accent);border-radius:50%;width:48px;height:48px;padding:9px;box-shadow:0 0 0 4px var(--nav),0 3px 12px #0003}
-    details summary {cursor:pointer;font-size:16px;font-weight:700;padding:4px 0}
-    details[open] summary {margin-bottom:12px}
-    .entry {display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;align-items:center}
-    .entry + .entry {border-top:1px solid var(--line)}
+    summary {cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}
+    summary::-webkit-details-marker {display:none}
+    summary > span:first-child {flex:1;min-width:0}
+    summary .val {font-size:14px;text-align:right;overflow-wrap:anywhere}
+    summary .val.muted {font-size:12px;font-weight:500}
+    summary .chev {width:18px;height:18px;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
+    details[open] > summary .chev {transform:rotate(-90deg)}
+    details.card {padding:4px 14px}
+    details.card[open] {padding-bottom:14px}
+    details:not(.card)[open] > summary {margin-bottom:8px}
+    .acct + .acct {border-top:1px solid var(--line)}
+    #b-banks > details {padding:0} #b-banks summary {font-size:14px;padding:8px 0}
+    .pagehead {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+    .count {display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:12px;text-align:center}
+    .more {width:40px;height:44px;border-radius:10px;font-size:20px;line-height:1;color:var(--muted)}
+    .acts {display:flex;gap:8px;padding:0 0 10px;flex-wrap:wrap}
+    .acts button {flex:1;min-height:40px;font-size:13px;font-weight:700;background:var(--inset);border-radius:10px;padding:6px 8px}
+    .pair {display:grid;gap:2px;font-size:13px;overflow-wrap:anywhere}
+    .warn {color:var(--bad)}
+    .entry {display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px;align-items:center}
+    .acts + .entry {border-top:1px solid var(--line)}
     .entry .tx {grid-template-columns:32px minmax(0,1fr) auto;gap:7px}
     .entry .who {height:20px;width:20px;vertical-align:middle;margin-right:3px}
     .entry .muted {overflow-wrap:anywhere}
     .entry .tx > :first-child {max-width:32px}
-    .actions button {width:100%;min-height:36px;font-size:12px;font-weight:700;background:var(--inset);border-radius:9px}
-    .actions {display:grid;gap:3px;padding:5px 0}
     .hole {pointer-events:none}
     [data-cat] {cursor:pointer}
     .bar[aria-pressed=true] em,.bar[aria-pressed=true] small {color:var(--accent-text);font-weight:bold}
@@ -215,9 +230,6 @@
    .trend i{display:block;background:var(--accent);border-radius:4px;margin:4px auto;width:60%;min-height:2px}
    .bline{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;align-items:center;gap:5px;margin:7px 0}
    .speak{color:var(--accent-text);background:var(--inset);height:44px;border-radius:12px;display:grid;place-items:center}
-   .joinLine{display:flex;align-items:center;justify-content:space-between;padding:0 5px 8px;gap:10px}
-   .joinLine button{font-size:13px;font-weight:650;min-height:34px;color:var(--accent-text)}
-   .joinLine button:first-child{padding:5px 14px;background:var(--inset);border-radius:12px}
    #pending,#joins,#mergeDlg,#ed-related{overflow-wrap:anywhere}
    #mergeDlg select{width:100%;min-width:0}
    #mergeDlg .stack>*{min-width:0}
@@ -299,10 +311,12 @@
   <section id="page-home" class="page">
     <div class="row">
       <div class="monthnav"><button class="round" data-step="-1" aria-label="Tháng trước"><svg class="ic"><use href="#i-left"/></svg></button><div class="month" data-month>Tháng này</div><button class="round" data-step="1" aria-label="Tháng sau"><svg class="ic"><use href="#i-right"/></svg></button></div>
-      <span class="small muted" data-loading role="status" hidden>Đang đồng bộ…</span>
+      <span class="row"><span class="small muted" data-loading role="status" hidden>Đang tải…</span><button class="link" data-foldall>Thu gọn</button></span>
     </div>
 
-    <div class="card stack" id="pending" hidden></div>
+    <details class="card" data-fold="auto" id="auto" hidden><summary><span>Đã tự gộp, cần xem lại</span><b class="count" id="auto-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="auto-list"></div></details>
+    <details class="card" data-fold="notices" id="notices" hidden><summary><span>Email báo sắp trừ tiền</span><b class="val" id="notice-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="notice-list" class="list"></div></details>
+    <details class="card" data-fold="pending" id="pending" hidden><summary><span>Chờ xác nhận</span><b class="count" id="pending-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="pending-list"></div></details>
     <button id="h-review" class="note row" onclick="setFilter('review');go('tx')" hidden><span id="h-review-text"></span><svg class="ic"><use href="#i-right"/></svg></button>
 
     <div class="card">
@@ -326,24 +340,24 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2>Tổng quan chi tiêu</h2>
+    <details class="card" data-fold="overview" open><summary><span>Tổng quan chi tiêu</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
       <div id="h-overview"></div><div id="h-detail" class="sep breakdown" hidden></div>
-      <div class="hbars sep" id="h-weeks"></div>
-      <div class="sep small" id="h-people"></div>
-    </div>
+      <details class="sep" data-fold="weeks"><summary><span>Theo tuần và người trả</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
+      <div class="hbars" id="h-weeks"></div>
+      <div class="sep small" id="h-people"></div></details>
+    </details>
 
-    <div class="card">
-      <div class="row"><h2>Giao dịch gần đây</h2><button class="link" onclick="setFilter('all');go('tx')">Xem tất cả</button></div>
-      <div id="h-recent" style="margin-top:4px"></div>
-    </div>
+    <details class="card" data-fold="recent" open><summary><span>Giao dịch gần đây</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
+      <div id="h-recent"></div>
+      <button class="link" style="padding-left:0" onclick="setFilter('all');go('tx')">Xem tất cả</button>
+    </details>
   </section>
 
   <!-- ===== GIAO DỊCH ===== -->
   <section id="page-tx" class="page" hidden>
     <div class="row">
       <div class="monthnav"><button class="round" data-step="-1" aria-label="Tháng trước"><svg class="ic"><use href="#i-left"/></svg></button><div class="month" data-month>Tháng này</div><button class="round" data-step="1" aria-label="Tháng sau"><svg class="ic"><use href="#i-right"/></svg></button></div>
-      <span class="small muted" data-loading role="status" hidden>Đang đồng bộ…</span>
+      <span class="row"><span class="small muted" data-loading role="status" hidden>Đang tải…</span><button class="link" data-foldall>Thu gọn</button></span>
     </div>
     <div class="chips" id="tx-filters">
       <button class="chip" data-f="all">Tất cả</button>
@@ -353,8 +367,8 @@
       <button class="chip" data-f="card">Thẻ tín dụng</button>
       <button class="chip" data-f="company">Công ty</button>
     </div>
-    <details class="card" id="joins" hidden><summary>Lịch sử gộp · Hoàn tác</summary><div id="join-list"></div></details>
-    <div class="card"><p class="small muted">Chọn Gộp ở dòng cần loại khỏi tổng.</p><div id="tx-list"></div></div>
+    <details class="card" data-fold="joins" id="joins" hidden><summary><span>Lịch sử gộp · Hoàn tác</span><span class="val muted" id="joins-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="join-list"></div></details>
+    <details class="card" data-fold="txlist" open><summary><span>Danh sách giao dịch</span><span class="val muted" id="tx-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="tx-list"></div></details>
   </section>
 
   <!-- ===== GHI CHI TIÊU ===== -->
@@ -419,67 +433,61 @@
 
   <!-- ===== NGÂN SÁCH ===== -->
   <section id="page-budget" class="page" hidden>
-    <div class="month">Ngân sách</div>
-    <div class="card">
-      <h2>Tiền thật còn tiêu được</h2>
-      <div class="big" id="b-available" style="margin-top:6px">–</div>
+    <div class="pagehead"><div class="month">Ngân sách</div><button class="link" data-foldall>Thu gọn</button></div>
+    <details class="card" data-fold="avail"><summary><span>Tiền thật còn tiêu được</span><b class="val" id="b-available">–</b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
       <p class="small muted" id="b-available-note"></p>
-      <div id="b-banks" class="list"></div>
-    </div>
-    <div class="card"><h2>Thẻ tín dụng chờ trừ</h2><div id="b-cards" class="list"></div></div>
+      <div id="b-banks"></div>
+    </details>
+    <details class="card" data-fold="cards"><summary><span>Thẻ tín dụng chờ trừ</span><b class="val" id="b-cards-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="b-cards" class="list"></div></details>
     <div class="card row" id="b-company" hidden>
       <div><h2>Công ty chưa hoàn</h2><div class="big" id="b-company-sum"></div></div>
       <button class="btn pill" onclick="settleCompany()">Đã nhận tiền</button>
     </div>
-    <div class="card stack">
-      <h2>Ngân sách mỗi tháng</h2>
+    <details class="card" data-fold="budget"><summary><span>Ngân sách mỗi tháng</span><b class="val" id="b-budget-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
       <div class="inline"><input type="number" inputmode="numeric" id="budgetInput" aria-label="Ngân sách mỗi tháng (¥)" placeholder="Ngân sách" /><button class="btn pill" onclick="saveBudget()">Lưu</button></div>
-    </div>
-    <div class="card">
-      <div class="row"><h2>Khoản định kỳ</h2><button class="link" onclick="openRec()">Thêm khoản</button></div>
+    </details>
+    <details class="card" data-fold="rec"><summary><span>Khoản định kỳ</span><b class="val" id="b-rec-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
       <div id="b-rec" class="list"></div>
-    </div>
-    <div class="card"><h2>Chi theo danh mục</h2><div class="stack" id="b-cats" style="margin-top:12px"></div><div id="b-detail" class="sep breakdown" hidden></div></div>
+      <button class="btn ghost" onclick="openRec()">Thêm khoản</button>
+    </details>
+    <details class="card" data-fold="cats"><summary><span>Chi theo danh mục</span><b class="val" id="b-cats-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack" id="b-cats"></div><div id="b-detail" class="sep breakdown" hidden></div></details>
   </section>
 
   <!-- ===== CÁ NHÂN ===== -->
   <section id="page-me" class="page" hidden>
-    <div class="month">Cá nhân</div>
-    <div class="card stack">
-      <h2>Giao diện</h2>
+    <div class="pagehead"><div class="month">Cá nhân</div><button class="link" data-foldall>Thu gọn</button></div>
+    <details class="card" data-fold="look"><summary><span>Giao diện và chủ máy</span><span class="val muted" id="me-look"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <div class="themes">
         <button class="theme" data-t="dark" onclick="setTheme('dark')"><i style="background:#23262b;border-color:#c9202f"></i>Heo Đêm</button>
         <button class="theme" data-t="pink" onclick="setTheme('pink')"><i style="background:#f8c6cb;border-color:#fffaf0"></i>Heo Hồng</button>
         <button class="theme" data-t="light" onclick="setTheme('light')"><i style="background:#fff;border-color:#24507a"></i>Heo Sáng</button>
       </div>
       <label class="field"><span>Máy này là của</span><select id="cfg-payer" onchange="setDefaultPayer(this.value)"><option>Heo Chồng</option><option>Heo Vợ</option></select></label>
-    </div>
-    <div class="card stack">
-      <h2>Tự ghi từ email</h2><p class="small muted">Tự quét một lần mỗi ngày, khoảng 22:00 giờ Nhật.</p>
+      <p class="small muted">Khoản nhập trên máy này mặc định do người này trả. Khoản từ email mặc định do chủ email trả.</p>
+    </div></details>
+    <details class="card" data-fold="mail"><summary><span>Tự ghi từ email</span><span class="val muted" id="me-mail"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack"><p class="small muted">Tự quét một lần mỗi ngày, khoảng 22:00 giờ Nhật.</p>
       <div class="small" id="m-email"></div>
       <label class="field"><span>Email Heo Vợ dùng nhận báo giao dịch</span><input type="email" id="cfg-wife" placeholder="Để nhận ra thẻ của vợ" /></label>
       <button class="btn" onclick="saveWifeEmail()">Lưu email</button>
       <select id="scanDays" aria-label="Thời gian quét"><option value="7">7 ngày gần nhất</option><option value="30">30 ngày gần nhất</option></select>
-      <details><summary>Nguồn email và AI</summary><div class="stack">
+      <details data-fold="mailsrc"><summary><span>Nguồn email và AI</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <p class="small muted">Có sẵn Rakuten, MUFG, PayPay, PayPay Card, yonden.co.jp. Thêm tên miền đã kiểm tra của nhà cung cấp điện, ga, nước.</p>
       <input id="domains" aria-label="Tên miền tin cậy" placeholder="Tên miền, cách nhau bằng dấu phẩy">
       <label class="tick"><input type="checkbox" id="mailAI">Cho phép Gemini đọc trích đoạn email và tên cửa hàng khi quy tắc chưa nhận diện được</label>
       <button class="btn ghost" id="mailSave">Lưu cài đặt quét</button></div></details>
       <button class="btn ghost" id="scanBtn" onclick="scanEmail()">Quét email ngay</button>
-    </div>
-    <div class="card stack">
-      <h2>Ảnh hóa đơn trên Drive</h2>
+    </div></details>
+    <details class="card" data-fold="drive"><summary><span>Ảnh hóa đơn trên Drive</span><span class="val muted" id="me-drive"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <label class="field"><span>Tự xóa ảnh cũ sau</span><select id="cfg-retention" onchange="saveRetention()">
         <option value="30">30 ngày</option><option value="60" selected>60 ngày</option><option value="90">90 ngày</option><option value="0">Không tự động xóa</option>
       </select></label>
       <button class="btn ghost" onclick="cleanNow()">Dọn ngay ảnh quá hạn</button>
-    </div>
-    <div class="card stack">
-      <h2>Mời Heo Vợ</h2>
+    </div></details>
+    <details class="card" data-fold="invite"><summary><span>Mời Heo Vợ</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <p class="small muted">Link đã kèm sẵn kết nối, mã PIN và giao diện Heo Hồng. Chỉ gửi riêng cho vợ, ai có link này đều xem được sổ.</p>
       <button class="btn" onclick="copyWifeLink()">Copy link cho Heo Vợ</button>
-    </div>
-    <details class="card"><summary>Phân loại chi tiêu</summary><div class="stack">
+    </div></details>
+    <details class="card" data-fold="catsedit"><summary><span>Phân loại chi tiêu</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
   <select id="prefName" aria-label="Chọn danh mục"></select>
   <input id="prefTitle" placeholder="Tên danh mục" maxlength="34">
   <div class="two"><select id="prefIcon" aria-label="Biểu tượng"><option value="tag">🏷 Nhãn</option><option value="bolt">⚡ Điện</option><option value="food">🍜 Ăn uống</option><option value="cart">🛒 Mua sắm</option><option value="train">🚆 Đi lại</option><option value="baby">👶 Gia đình</option><option value="work">💼 Công việc</option></select><input type="color" id="prefColor" aria-label="Màu biểu đồ"></div>
@@ -491,10 +499,10 @@
   <button class="link" id="clearRules">Xóa quy tắc đã nhớ</button>
 </div></details>
 
-    <details class="card" id="wallets"><summary>Ngân hàng, thẻ và ví</summary><div class="stack">
+    <details class="card" data-fold="wallets" id="wallets"><summary><span>Ngân hàng, thẻ và ví</span><span class="val muted" id="me-accs"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <p class="small muted">Chạm vào từng mục để sửa, ẩn hoặc xóa.</p>
       <div id="m-accs" class="list"></div></div></details>
-    <details class="card" id="sheets"><summary>Kết nối Google Sheets</summary><div class="stack">
+    <details class="card" data-fold="sheets" id="sheets"><summary><span>Kết nối Google Sheets</span><span class="val muted" id="me-conn"></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
       <label class="field"><span>Web App URL (Apps Script)</span><input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/…/exec" /></label>
       <label class="field"><span>Mã PIN gia đình</span><input type="password" id="cfg-pin" autocomplete="off" /></label>
       <button class="btn" id="setupBtn" onclick="saveSetup()">Kết nối</button></div></details>
@@ -521,6 +529,10 @@
     <label class="field"><span>Ngày</span><input type="date" id="ed-date" required /></label>
   </div>
   <label class="field"><span>Cửa hàng / Nội dung</span><input type="text" id="ed-store" required placeholder="VD: Ăn ramen, đi siêu thị…" /></label>
+  <div class="field" role="group" aria-labelledby="ed-payer-label"><span id="ed-payer-label">Người trả</span><div class="seg" id="ed-payer">
+    <button type="button" data-edpayer="Heo Chồng"><svg aria-hidden="true"><use href="#pig-husband"/></svg>Heo Chồng</button>
+    <button type="button" data-edpayer="Heo Vợ"><svg aria-hidden="true"><use href="#pig-wife"/></svg>Heo Vợ</button>
+  </div></div>
   <label class="field"><span id="ed-account-label">Trả bằng</span><select id="ed-account"></select></label>
   <label class="field" data-only="Chuyển"><span>Chuyển tới</span><select id="ed-to"></select></label>
   <div id="ed-related" class="small muted"></div>
@@ -534,7 +546,7 @@
     <div id="autoParts" class="note" hidden><b>Phân bổ quỹ chung</b><p id="partText"></p><button class="link" type="button" onclick="resetParts()">Dùng một danh mục</button></div>
 
   </div>
-  <details id="optional"><summary class="small muted">Ghi chú, đồ riêng và ghi nhớ</summary><div class="stack">
+  <details id="optional"><summary class="small muted"><span>Ghi chú, đồ riêng và ghi nhớ</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div class="stack">
   <label class="tick" data-only="Chi"><input type="checkbox" id="remember">Nhớ phân loại cho nơi này</label>
   <input id="ed-note" aria-label="Ghi chú" placeholder="Ghi chú (tùy chọn)">
   <label class="field" data-only="Chi" id="ed-personal-box"><span>Trong đó đồ riêng (¥)</span><input type="number" inputmode="numeric" min="0" id="ed-personal" placeholder="0" /></label>
@@ -551,14 +563,15 @@
   <label class="field"><span>Tên</span><input id="ac-name" required placeholder="VD: PayPay" /></label>
   <div class="two">
     <label class="field"><span>Của</span><select id="ac-owner"><option>Heo Chồng</option><option>Heo Vợ</option></select></label>
-    <label class="field"><span>Loại</span><select id="ac-type" onchange="accFields()"><option value="credit">Thẻ tín dụng</option><option value="debit">Thẻ debit</option><option value="bank">Ngân hàng</option><option value="ewallet">Ví điện tử</option><option value="cash">Tiền mặt</option></select></label>
+    <label class="field"><span>Loại</span><select id="ac-type" onchange="accFields();cardDays(!accEditing.id)"><option value="credit">Thẻ tín dụng</option><option value="debit">Thẻ debit</option><option value="bank">Ngân hàng</option><option value="ewallet">Ví điện tử</option><option value="cash">Tiền mặt</option></select></label>
   </div>
   <label class="field" data-acc="credit debit"><span>Trừ tiền từ</span><select id="ac-bank"></select></label>
-  <label class="field" data-acc="credit debit bank ewallet"><span>Hãng (để nhận email)</span><select id="ac-issuer"><option value="">Khác</option><option value="rakuten">Rakuten</option><option value="mufg">MUFG / UFJ</option><option value="paypay">PayPay</option></select></label>
+  <label class="field" data-acc="credit debit bank ewallet"><span>Hãng (để nhận email)</span><select id="ac-issuer" onchange="cardDays(true)"><option value="">Khác</option><option value="rakuten">Rakuten</option><option value="mufg">MUFG / UFJ</option><option value="paypay">PayPay</option></select></label>
   <div class="two" data-acc="credit">
     <label class="field"><span>Ngày chốt (31 = cuối tháng)</span><input type="number" min="1" max="31" id="ac-close" /></label>
     <label class="field"><span>Ngày trừ (tháng sau)</span><input type="number" min="1" max="31" id="ac-pay" /></label>
   </div>
+  <label class="tick" id="ac-sync-box" hidden><input type="checkbox" id="ac-sync" checked><span id="ac-sync-text"></span></label>
   <button class="btn" id="ac-save">Lưu</button>
   <div id="ac-move" class="note stack" style="text-align:left" hidden>
     <span id="ac-move-msg"></span>
@@ -626,6 +639,20 @@
   const icon = n => `<span class="dot"><svg class="ic"><use href="#i-${n}"/></svg></span>`;
   const pigOf = p => p === "Heo Vợ" ? "pig-wife" : "pig-husband";
 
+  /* ---------- Thu gọn, mở rộng ---------- */
+  let folds = {}; try { folds = JSON.parse(store.get("FOLDS")) || {}; } catch (e) {}
+  function applyFolds(root) { root.querySelectorAll("[data-fold]").forEach(d => { if (d.dataset.fold in folds) d.open = folds[d.dataset.fold]; }); foldLabels(); }
+  const foldsIn = p => [...p.querySelectorAll("details.card[data-fold]")].filter(d => !d.hidden);
+  function foldLabels() { all("[data-foldall]", b => b.textContent = foldsIn(b.closest(".page")).some(d => d.open) ? "Thu gọn" : "Mở hết"); }
+  function setFold(d, open) { d.open = open; folds[d.dataset.fold] = open; store.set("FOLDS", JSON.stringify(folds)); foldLabels(); }
+  function openFold(key) { const d = document.querySelector(`[data-fold="${key}"]`); setFold(d, true); d.scrollIntoView({ block: "center" }); }
+  document.addEventListener("click", e => {
+    const all1 = e.target.closest("[data-foldall]");
+    if (all1) { const list = foldsIn(all1.closest(".page")), open = !list.some(d => d.open); return list.forEach(d => setFold(d, open)); }
+    const s = e.target.closest("summary"), d = s && s.parentElement;
+    if (d && d.dataset.fold) { e.preventDefault(); setFold(d, !d.open); }
+  });
+
   let API_URL = store.get("GAS_URL") || "", PIN_CODE = store.get("GAS_PIN") || "";
   let theme = normTheme(store.get("APP_THEME"));
   let payer = store.get("DEFAULT_PAYER") || "Heo Chồng";
@@ -690,6 +717,7 @@
   let page = "home";
   function go(p) {
     if(p!=="add" && noteRec) noteRec.stop();
+    if (p === "add" && page !== "add") selectPayer(owner()); // luôn bắt đầu bằng chủ máy
     page = p;
     all(".page", x => x.hidden = x.id !== "page-" + p);
     all("nav button", b => b.dataset.page === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -703,7 +731,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 4500);
   }
   function connectView() {
-    go("me"); $("sheets").open=true; $("sheets").scrollIntoView({block:"center"});
+    go("me"); openFold("sheets");
   }
   function offline() {
     if (API_URL) return false;
@@ -732,7 +760,7 @@
     try {
       const d = await call("report", { month });
       if (seq !== loadSeq) return;
-      if(!d.tax)throw Error("Hãy triển khai Code.gs v4 trước khi dùng giao diện mới");
+      if(!(d.version>=5))throw Error("Hãy triển khai Code.gs v5 trước khi dùng giao diện mới");
       report = d; month = d.month === d.currentMonth ? "" : d.month; render();
     } catch (err) {
       if (seq !== loadSeq) return;
@@ -764,11 +792,12 @@
       $("h-meter").style.width = Math.max(0, Math.min(100, d.spent / limit * 100)) + "%";
     } else {
       $("h-budget").textContent = "Chưa đặt"; $("h-left").textContent = "–"; $("h-left").className = "big"; $("h-meter").style.width = "0";
-      $("h-left-pct").innerHTML = `<button class="link" onclick="go('budget')">Đặt ngân sách</button>`;
+      $("h-left-pct").innerHTML = `<button class="link" onclick="go('budget');openFold('budget')">Đặt ngân sách</button>`;
     }
     const cards = d.accounts.filter(a => a.type === "credit" && (!a.hidden || a.pending)), cycles = cards.flatMap(a => a.cycles.map(c => ({ ...c, a }))).sort((x, y) => x.due.localeCompare(y.due));
-    $("h-card").textContent = yen(sum(cards, a => a.pending));
     $("h-card-label").textContent = cycles.length ? `Thẻ chờ trừ, gần nhất ${dm(cycles[0].due)}` : "Thẻ chờ trừ";
+    const loose = (d.notices || []).filter(n => !n.account && n.fixed), cardSum = sum(cards, a => a.pending) + sum(loose, n => n.total);
+    $("h-card").textContent = $("b-cards-sum").textContent = yen(cardSum);
 
     renderChart(Object.entries(d.categories).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]));
     const max = Math.max(1, ...d.weeks), end = new Date(Date.UTC(+d.month.slice(0, 4), +d.month.slice(5), 0)).getUTCDate();
@@ -776,7 +805,7 @@
     const line = (n, v) => `<div class="row"><span>${n}</span><b>${yen(v)}</b></div>`;
     $("h-people").innerHTML = line("Heo Chồng trả", d.byPayer["Heo Chồng"]) + line("Heo Vợ trả", d.byPayer["Heo Vợ"]) + (d.personal ? line("Đồ cá nhân (không tính ngân sách)", d.personal) : "") + (d.companyPending ? line("Công ty chưa hoàn", d.companyPending) : "");
     $("h-recent").innerHTML = txRows(d.tx.filter(t => t.inMonth).slice(0, 5));
-    renderTx(); renderBudget(cycles); renderMe(); fillSelects();
+    renderTx(); renderBudget(cycles); renderMe(); fillSelects(); applyFolds(document);
   }
 
   let selectedCat="";
@@ -835,30 +864,61 @@
       return `<div class="entry"><button class="tx" data-tx="${esc(t.id)}">${icon(ic)}
         <span><b>${t.electricity && !/^tiền điện/i.test(t.store) ? "Tiền điện" : esc(t.store)}</b>${t.electricity && !/^tiền điện/i.test(t.store) ? `<span class="muted">${esc(t.store)}</span><br>` : ""}<span class="muted">${esc(tag)}${t.account ? "<br>" + esc(accLabel(t.account)) : ""}</span>${t.review ? `<span class="tag">${esc(t.review)}</span>` : ""}</span>
         <span class="amt"><b class="${t.kind === "Thu" ? "good" : ""}">${t.kind === "Thu" ? "+" : ""}${yen(t.total)}</b><span class="muted"><svg class="who" role="img" aria-label="${esc(t.payer)}"><use href="#${pigOf(t.payer)}"/></svg>${dm(t.date)}</span></span></button>
-        <div class="actions"><button data-tx="${esc(t.id)}">Sửa</button><button class="bad" data-remove-tx="${esc(t.id)}">Xóa</button></div></div>${t.kind==="Chi"&&(page==="tx"||t.duplicate)?`<div class="joinLine"><button data-join="${esc(t.id)}">Gộp</button>${t.duplicate?`<button data-separate="${esc(t.id)}">Giữ cả hai</button>`:""}</div>`:""}`;
+        <button class="more" data-more aria-expanded="${!!t.duplicate}" aria-label="Thao tác với ${esc(t.store)}">⋯</button></div>
+        <div class="acts" ${t.duplicate ? "" : "hidden"}><button data-tx="${esc(t.id)}">Sửa</button>${t.kind === "Chi" ? `<button data-join="${esc(t.id)}">Gộp</button>` : ""}${t.duplicate ? `<button data-separate="${esc(t.id)}">Giữ cả hai</button>` : ""}<button class="bad" data-remove-tx="${esc(t.id)}">Xóa</button></div>`;
     }).join("") || `<p class="muted" style="padding:12px 0">Không có giao dịch nào.</p>`;
   }
   function renderTx() {
     all("[data-f]", b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!report) return;
-    $("tx-list").innerHTML = txRows(report.tx.filter(t => filter === "review" ? t.review : t.inMonth && (filter === "all" || (filter === "card" ? t.credit : filter === "company" ? t.group === COMPANY : t.payer === filter))));
+    const list = report.tx.filter(t => filter === "review" ? t.review : t.inMonth && (filter === "all" || (filter === "card" ? t.credit : filter === "company" ? t.group === COMPANY : t.payer === filter)));
+    $("tx-list").innerHTML = txRows(list); $("tx-count").textContent = list.length + " khoản";
   }
   function setFilter(f) { filter = f; renderTx(); }
   $("tx-filters").onclick = e => { const b = e.target.closest("[data-f]"); if (b) setFilter(b.dataset.f); };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-more]"); if (!b) return;
+    const acts = b.parentElement.nextElementSibling; acts.hidden = !acts.hidden; b.setAttribute("aria-expanded", !acts.hidden);
+  });
   document.addEventListener("click", e => { const b = e.target.closest("[data-tx]"); if (b) { const t = report.tx.find(x => x.id === b.dataset.tx); if (t) openTx({ ...t, personal: t.kind === "Chi" && t.group === "Quỹ chung" ? t.total - t.shared : 0 }); } });
 
   function renderBudget(cycles) {
     const banks = report.accounts.filter(a => ["bank","ewallet","cash"].includes(a.type) && !a.hidden), known = banks.filter(a => a.hasBalance), avail = sum(known, a => a.available);
     $("b-available").textContent = known.length ? yen(avail) : "Chưa có số dư";
-    $("b-available").className = "big " + (known.length ? avail < 0 ? "bad" : "good" : "");
+    $("b-available").className = "val " + (known.length ? avail < 0 ? "bad" : "good" : "");
     $("b-available-note").textContent = known.length < banks.length ? `Đã nhập số dư ${known.length}/${banks.length} tài khoản. Nhập đủ để ra số chính xác.` : "Số dư ước tính trừ đi nợ thẻ tín dụng chưa bị trừ";
-    $("b-banks").innerHTML = banks.map(a => `<div><div class="row"><span><b>${esc(a.name)}</b><br><span class="small muted">${esc(a.owner)}${a.hasBalance ? " · nhập lúc " + clock(a.balanceAt) : ""}</span></span><span class="right">${a.hasBalance ? `<b class="${a.available < 0 ? "bad" : "good"}">${yen(a.available)}</b><br><span class="small muted">${yen(a.estimate)} − thẻ ${yen(a.cardPending)}</span>` : `<span class="small muted">Nợ thẻ ${yen(a.cardPending)}</span>`}</span></div>
-      <div class="bline"><input type="number" inputmode="numeric" id="bal-${esc(a.id)}" aria-label="Số dư ${esc(a.name)} ${esc(a.owner)}" placeholder="Số dư hiện tại" /><button class="speak" aria-label="Đọc số dư" data-say="bal-${esc(a.id)}"><svg class="ic"><use href="#i-mic"/></svg></button><button class="btn pill ghost" data-bal="${esc(a.id)}">Cập nhật</button></div></div>`).join("");
-    $("b-cards").innerHTML = cycles.map(c => `<div class="row"><span><b>${esc(c.a.name)}</b><br><span class="small muted">Trừ ngày ${dm(c.due)} từ ${esc(accLabel(c.a.bank))}</span></span><span class="right"><b>${yen(c.amount)}</b><br><button class="link" data-settle="${esc(c.a.id)}|${c.due}">Đã trừ</button></span></div>`).join("") || `<p class="muted">Không có khoản thẻ nào đang chờ trừ.</p>`;
+    $("b-banks").innerHTML = banks.map(a => `<details class="acct" data-fold="bank-${esc(a.id)}"><summary><span>${esc(a.name)}<br><span class="small muted">${esc(a.owner)}${a.hasBalance ? "" : " · chưa nhập số dư"}</span></span>${a.hasBalance ? `<b class="val ${a.available < 0 ? "bad" : "good"}">${yen(a.available)}</b>` : a.cardPending ? `<span class="val muted">Nợ thẻ ${yen(a.cardPending)}</span>` : ""}<svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
+      ${a.hasBalance ? `<p class="small muted">Số dư ước tính ${yen(a.estimate)} − thẻ ${yen(a.cardPending)} · nhập lúc ${clock(a.balanceAt)}</p>` : ""}
+      <div class="bline"><input type="number" inputmode="numeric" id="bal-${esc(a.id)}" aria-label="Số dư ${esc(a.name)} ${esc(a.owner)}" placeholder="Số dư hiện tại" /><button class="speak" aria-label="Đọc số dư" data-say="bal-${esc(a.id)}"><svg class="ic"><use href="#i-mic"/></svg></button><button class="btn pill ghost" data-bal="${esc(a.id)}">Cập nhật</button></div></details>`).join("");
+    const notes = report.notices || [];
+    $("b-cards").innerHTML = (cycles.map(c => `<div class="row"><span><b>${esc(c.a.name)}</b><br><span class="small muted">Trừ ngày ${dm(c.due)} từ ${esc(accLabel(c.a.bank))}${c.notice ? `<br>Email báo ${yen(c.notice)} · sổ ghi ${yen(c.amount)}` : ""}</span></span><span class="right"><b>${yen(c.charge)}</b><br><button class="link" data-settle="${esc(c.a.id)}|${c.due}">Đã trừ</button></span></div>`).join("") + notes.filter(n => !n.account).map(noticeRow).join("")) || `<p class="muted">Không có khoản thẻ nào đang chờ trừ.</p>`;
+    $("notices").hidden = !notes.length; $("notice-sum").textContent = yen(sum(notes, n => n.total)); $("notice-list").innerHTML = notes.map(noticeRow).join("");
+    $("b-budget-sum").textContent = report.budget ? yen(report.budget) : "Chưa đặt";
+    $("b-rec-sum").textContent = report.recurring.length ? yen(sum(report.recurring, r => r.total)) : "";
+    $("b-cats-sum").textContent = yen(sum(Object.values(report.categories), v => v));
     $("b-company").hidden = !report.companyPending; $("b-company-sum").textContent = yen(report.companyPending);
     if (document.activeElement !== $("budgetInput")) $("budgetInput").value = report.budget || "";
     $("b-rec").innerHTML = report.recurring.map(r => `<div class="row"><span><b>${esc(r.store)}</b><br><span class="small muted">Ngày ${r.day} · ${esc(accLabel(r.account))}</span></span><span class="right"><b>${yen(r.total)}</b><br><button class="link" data-rec="${esc(r.id)}">Bỏ</button></span></div>`).join("") || `<p class="muted">Tiền nhà, điện, mạng: khai báo một lần, app tự ghi mỗi tháng.</p>`;
   }
+  function noticeRow(n) {
+    const a = accOf(n.account), gap = n.total - n.ledger, note = [];
+    if (!n.fixed) note.push("Số tiền chưa chốt.");
+    if (!a) note.push("Chưa nối với thẻ nào trong app. Hãy thêm thẻ tín dụng cùng hãng ở Cá nhân.");
+    else if (n.due && n.fixed) note.push(gap > 0 ? `Sổ mới ghi ${yen(n.ledger)}, thiếu ${yen(gap)}.` : gap < 0 ? `Sổ ghi ${yen(n.ledger)}, nhiều hơn ${yen(-gap)}.` : "Khớp với sổ.");
+    return `<div><div class="row"><span><b>${esc(a ? a.name : n.card)}</b><br><span class="small muted">${n.due ? "Trừ ngày " + dm(n.due) : "Chưa rõ ngày trừ"}${n.bank ? " · " + esc(n.bank) : ""} · ${esc(n.owner)}</span></span><b class="right">${yen(n.total)}</b></div>
+      <p class="small muted">${esc(note.join(" "))}</p>${n.wrongBank ? `<p class="small warn">Email ghi trừ từ ${esc(n.bank)}, app đang đặt ${esc(accLabel(a.bank))}.</p>` : ""}
+      <div class="acts" style="padding:8px 0 0">${n.wrongBank ? `<button data-fixbank="${esc(n.id)}">Sửa ngân hàng</button>` : ""}<button data-noted="${esc(n.id)}">Đã trừ</button><button data-nohide="${esc(n.id)}">Bỏ qua</button></div></div>`;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-noted],[data-nohide],[data-fixbank]"); if (!b) return;
+    const n = report.notices.find(x => x.id === (b.dataset.noted || b.dataset.nohide || b.dataset.fixbank)); if (!n) return;
+    if (b.dataset.fixbank) return openAcc({ ...accOf(n.account), bank: n.fixBank || accOf(n.account).bank });
+    const hide = !!b.dataset.nohide;
+    if (!confirm(hide ? `Bỏ qua thông báo ${yen(n.total)} này? Số tiền sẽ không còn được tính vào thẻ chờ trừ.` : `Xác nhận ngân hàng đã trừ ${yen(n.total)}?`)) return;
+    run(b, "…", async () => { await (!hide && n.account && n.due ? call("settleCard", { account: n.account, due: cycleDue(n) }) : call("notice", { id: n.id, hide })); toast(hide ? "Đã bỏ qua thông báo" : "Đã ghi nhận ngân hàng đã trừ tiền"); await loadReport(); });
+  });
+  // Ngày trừ trong sổ có thể lệch vài ngày so với email
+  const cycleDue = n => (accOf(n.account).cycles.find(c => c.notice === n.total && Math.abs(Date.parse(c.due) - Date.parse(n.due)) <= 7 * 864e5) || n).due;
   $("b-banks").onclick = e => {
     const id = e.target.dataset.bal; if (!id) return;
     const v = $("bal-" + id).value; if (v === "") return toast("Hãy nhập số dư");
@@ -868,7 +928,7 @@
     const k = e.target.dataset.settle; if (!k || offline()) return;
     const [account, due] = k.split("|");
     if (!confirm(`Xác nhận ngân hàng đã trừ tiền ${accLabel(account)} kỳ ${dm(due)}?`)) return;
-    run(e.target, "Đang lưu…", async () => { const j = await call("settleCard", { account, due }); toast(`Đã chốt ${j.count} giao dịch thẻ`); await loadReport(); });
+    run(e.target, "Đang lưu…", async () => { await call("settleCard", { account, due }); toast("Đã ghi nhận ngân hàng đã trừ tiền"); await loadReport(); });
   };
   $("b-rec").onclick = e => {
     const id = e.target.dataset.rec; if (!id || offline() || !confirm("Bỏ khoản định kỳ này? Các khoản đã ghi vẫn giữ nguyên.")) return;
@@ -883,9 +943,12 @@
     $("m-accs").innerHTML = Object.keys(GROUP_VI).map(t => `<div class="row grp"><b>${GROUP_VI[t]}</b><button class="link" data-acc-new="${t}">Thêm</button></div>` + (shown.filter(a => a.type === t).map(row).join("") || `<p class="small muted">Chưa có mục nào.</p>`)).join("") + (gone.length ? `<div class="row grp"><b>Đã ẩn</b></div>` + gone.map(row).join("") : "");
     $("domains").value=report.domains||"";$("mailAI").checked=!!report.mailAI;
     const m = report.email || {};
-    $("m-email").innerHTML = m.at ? `Quét lần cuối ${clock(m.at)}: kiểm tra ${num(m.checked)}, thêm ${num(m.added)}, đã có ${num(m.merged)}, chờ ${num(m.pending)}.` + ((m.skipped || []).length ? `<br><span class="bad">Bỏ qua:</span> ${m.skipped.map(esc).join("; ")}` : "") : "Chưa quét lần nào.";
+    $("m-email").innerHTML = m.at ? `Quét lần cuối ${clock(m.at)}: kiểm tra ${num(m.checked)}, thêm ${num(m.added)}, đã có ${num(m.merged)}, tự gộp ${num(m.auto)}, chờ ${num(m.pending)}, báo trừ thẻ ${num(m.notices)}.` + ((m.skipped || []).length ? `<br><span class="bad">Bỏ qua:</span> ${m.skipped.map(esc).join("; ")}` : "") : "Chưa quét lần nào.";
     if (document.activeElement !== $("cfg-wife")) $("cfg-wife").value = report.wifeEmail || "";
     $("cfg-retention").value = String(report.retentionDays);
+    $("me-look").textContent = owner(); $("me-mail").textContent = m.at ? clock(m.at) : "Chưa quét";
+    $("me-drive").textContent = report.retentionDays ? `Xóa sau ${report.retentionDays} ngày` : "Không tự xóa";
+    $("me-accs").textContent = shown.length + " mục"; $("me-conn").textContent = API_URL ? "Đã kết nối" : "Chưa kết nối";
   }
   $("m-accs").onclick = e => { const n = e.target.dataset.accNew; if (n) return openAcc({ type: n }); const b = e.target.closest("[data-acc-id]"); if (b) openAcc(accOf(b.dataset.accId)); };
 
@@ -905,7 +968,7 @@
   const FIELD_VI = { date: "ngày", store: "nơi chi", total: "số tiền", personal: "đồ riêng", category: "danh mục", group: "nhóm", account: "thẻ đã trả" };
   function openTx(x) {
     if (!report) return toast("Đang tải sổ, hãy thử lại sau giây lát");
-    editing = x;
+    editing = x; accPicked = !!(x.id || x.account); setEdPayer(x.payer || payer);
     $("ed-account").innerHTML = accOptions(() => true, "Chọn thẻ hoặc ví", x.account); $("ed-to").innerHTML = accOptions(a => a.type !== "debit", "Chọn nơi nhận", x.toAccount);
     $("tx-title").textContent = x.id ? "Sửa giao dịch" : x.source || x.from ? "Kiểm tra trước khi lưu" : "Ghi khoản mới";
     const doubt = (x.unsure || []).map(f => FIELD_VI[f]), last = store.get("LAST_ACC_" + payer) || "";
@@ -919,9 +982,18 @@
     $("tx-delete").hidden = !x.id; $("tx-dup").hidden = true; $("tx-save").textContent = x.id ? "Lưu thay đổi" : "Lưu vào sổ";
     setKind(x.kind || "Chi"); $("dlg-tx").showModal(); $("dlg-tx").scrollTop = 0;
   }
+  let edPayer = "", accPicked = false;
+  function setEdPayer(p) { edPayer = p; all("[data-edpayer]", b => b.setAttribute("aria-pressed", b.dataset.edpayer === p)); }
+  all("[data-edpayer]", b => b.onclick = () => {
+    setEdPayer(b.dataset.edpayer); $("tx-dup").hidden = true;
+    // Khoản mới chưa chọn thẻ thì dùng thẻ gần nhất của người vừa chọn
+    if (!accPicked) { $("ed-account").value = store.get("LAST_ACC_" + edPayer) || ""; if ($("ed-account").selectedIndex < 0) $("ed-account").value = ""; }
+  });
+  $("ed-account").onchange = () => accPicked = true;
   function setKind(k) {
     if(kind!==k)revision++; kind = k; all("[data-kind]", b => b.setAttribute("aria-pressed", b.dataset.kind === k));
     all("#dlg-tx [data-only]", x => x.hidden = x.dataset.only !== k || (x.id === "ed-personal-box" && $("ed-group").value !== "Quỹ chung"));
+    $("ed-payer-label").textContent = k === "Thu" ? "Người nhận" : k === "Chuyển" ? "Người chuyển" : "Người trả";
     $("ed-account-label").textContent = k === "Thu" ? "Nhận vào" : k === "Chuyển" ? "Chuyển từ" : "Trả bằng";
   }
   all("[data-kind]", b => b.onclick = () => setKind(b.dataset.kind));
@@ -934,16 +1006,16 @@
     if (!account && !(x.id && !x.account)) return toast("Hãy chọn thẻ hoặc ví");
     if (kind === "Chuyển" && !toAccount) return toast("Hãy chọn nơi nhận tiền");
     run($("tx-save"), "Đang lưu…", async () => {
-      const j = await call("save", { force,mergeId, remember:kind==="Chi"&&$("remember").checked, keepSeparate: !!x.review?.includes("Có thể trùng"), item: { id: x.id, billId:x.billId,ref:x.ref,sub:$("ed-sub").value,parts:kind==="Chi"?x.parts:[],note:$("ed-note").value,source: x.source, kind, total: $("ed-total").value, date: $("ed-date").value, store: $("ed-store").value.trim(), account, toAccount, category: kind === "Chi" ? $("ed-cat").value : "Khác", group: kind === "Chi" ? $("ed-group").value : "Quỹ chung", personal: kind === "Chi" && $("ed-group").value === "Quỹ chung" ? $("ed-personal").value : 0 } });
+      const j = await call("save", { force,mergeId, remember:kind==="Chi"&&$("remember").checked, keepSeparate: !!x.review?.includes("Có thể trùng"), item: { id: x.id, payer: edPayer, billId:x.billId,ref:x.ref,sub:$("ed-sub").value,parts:kind==="Chi"?x.parts:[],note:$("ed-note").value,source: x.source, kind, total: $("ed-total").value, date: $("ed-date").value, store: $("ed-store").value.trim(), account, toAccount, category: kind === "Chi" ? $("ed-cat").value : "Khác", group: kind === "Chi" ? $("ed-group").value : "Quỹ chung", personal: kind === "Chi" && $("ed-group").value === "Quỹ chung" ? $("ed-personal").value : 0 } });
       if (j.status === "duplicate") { $("joinNew").hidden=!j.mergeId;$("joinNew").dataset.keep=j.mergeId||""; $("tx-dup-msg").textContent = j.message; $("tx-dup").hidden = false; $("tx-dup").scrollIntoView({ block: "center" }); return; }
-      if (!x.id) store.set("LAST_ACC_" + payer, account);
+      if (!x.id) store.set("LAST_ACC_" + edPayer, account);
       if (x.from === "photo") {
         // Lưu ảnh lên Drive ở phía sau, không bắt người dùng chờ
-        call("attachImage", { id: j.data.id, image: x.image, payer }).catch(e => toast("Đã ghi sổ nhưng chưa lưu được ảnh: " + e.message));
+        call("attachImage", { id: j.data.id, image: x.image, payer: edPayer }).catch(e => toast("Đã ghi sổ nhưng chưa lưu được ảnh: " + e.message));
         if (photo === x.image) clearPhoto();
       } if (x.from === "voice") $("voiceText").value = "";
       if (x.done) x.done();
-      $("dlg-tx").close(); toast(j.merged?"Đã gộp, có thể hoàn tác ở Giao dịch":x.id ? "Đã lưu thay đổi" : `Đã ghi ${j.data.store}: ${yen(j.data.total)}`); await loadReport();
+      $("dlg-tx").close(); toast(j.auto?`Đã tự gộp với "${j.twin}" cùng ngày, cùng số tiền. Xem lại ở Trang chủ.`:j.merged?"Đã gộp, có thể hoàn tác ở Giao dịch":x.id ? "Đã lưu thay đổi" : `Đã ghi ${j.data.store}: ${yen(j.data.total)}`); await loadReport();
     });
   }
   document.addEventListener("click", e=>{
@@ -965,14 +1037,23 @@
     $("ac-bank").innerHTML = accOptions(x => x.type === "bank", "", a.bank);
     $("ac-name").value = a.name || ""; $("ac-owner").value = a.owner || payer; $("ac-type").value = a.type || "credit"; $("ac-issuer").value = a.issuer || "";
     if (a.bank) $("ac-bank").value = a.bank; $("ac-close").value = a.closeDay || ""; $("ac-pay").value = a.payDay || "";
-    $("ac-danger").hidden = !a.id; $("ac-hide").hidden = !!a.hidden; $("ac-save").textContent = a.hidden ? "Lưu và hiện lại" : "Lưu"; accFields(); $("dlg-acc").showModal();
+    $("ac-danger").hidden = !a.id; $("ac-hide").hidden = !!a.hidden; $("ac-save").textContent = a.hidden ? "Lưu và hiện lại" : "Lưu"; accFields(); cardDays(!a.id); $("dlg-acc").showModal();
+  }
+  // Thẻ cùng hãng có ngày chốt và ngày trừ giống nhau
+  const CARD_DAYS = { rakuten: [31, 27], mufg: [15, 10], paypay: [31, 27] };
+  function cardDays(fill) {
+    const iss = $("ac-issuer").value, kin = $("ac-type").value === "credit" && iss ? report.accounts.filter(a => a.type === "credit" && a.issuer === iss && a.id !== accEditing.id) : [];
+    const days = kin.length ? [kin[0].closeDay, kin[0].payDay] : CARD_DAYS[iss];
+    if (fill && days && $("ac-type").value === "credit") [$("ac-close").value, $("ac-pay").value] = days;
+    $("ac-sync-box").hidden = !kin.length; $("ac-sync").checked = true;
+    $("ac-sync-text").textContent = "Dùng cùng ngày chốt và ngày trừ cho: " + kin.map(a => a.name).join(", ");
   }
   function accFields() { all("[data-acc]", x => x.hidden = !x.dataset.acc.split(" ").includes($("ac-type").value)); }
   function saveAcc(hide) {
     if (hide === true && (offline() || !confirm("Ẩn mục này? Giao dịch cũ vẫn giữ nguyên, có thể hiện lại sau."))) return;
     run(hide === true ? $("ac-hide") : $("ac-save"), "Đang lưu…", async () => {
-      await call("saveAccount", { item: { id: accEditing.id, name: $("ac-name").value, owner: $("ac-owner").value, type: $("ac-type").value, issuer: $("ac-issuer").value, bank: $("ac-bank").value, closeDay: $("ac-close").value, payDay: $("ac-pay").value, hidden: hide === true } });
-      $("dlg-acc").close(); toast(hide === true ? "Đã ẩn" : "Đã lưu"); await loadReport();
+      const j = await call("saveAccount", { item: { syncSame: hide !== true && !$("ac-sync-box").hidden && $("ac-sync").checked, id: accEditing.id, name: $("ac-name").value, owner: $("ac-owner").value, type: $("ac-type").value, issuer: $("ac-issuer").value, bank: $("ac-bank").value, closeDay: $("ac-close").value, payDay: $("ac-pay").value, hidden: hide === true } });
+      $("dlg-acc").close(); toast(hide === true ? "Đã ẩn" : j.synced ? `Đã lưu và đổi ngày cho ${j.synced} thẻ cùng hãng` : "Đã lưu"); await loadReport();
     });
   }
   function removeAcc(move) {
@@ -997,6 +1078,7 @@
   }
 
   /* ---------- Nhập bằng ảnh, giọng nói ---------- */
+  const owner = () => store.get("DEFAULT_PAYER") === "Heo Vợ" ? "Heo Vợ" : "Heo Chồng";
   function selectPayer(p) { payer = p; all("[data-payer]", b => b.setAttribute("aria-pressed", b.dataset.payer === p)); }
   function switchMode(m) {
     if(noteRec) noteRec.stop();
@@ -1179,7 +1261,7 @@
       (r.extra.length ? `<div class="card"><h2>Chỉ có trong sổ (${r.extra.length})</h2><div class="list">${r.extra.map((x, i) => item(x, `${amt(x.amount)}${x.id ? `<br><button class="link" data-extra="${i}">Xem</button>` : ""}`)).join("")}</div></div>` : "");
     $("st-result").hidden = false;
   }
-  const missItem = x => ({ ref:x.ref,sub:x.sub,store: x.desc, date: x.date, kind: x.kind, total: x.kind === "Chi" ? x.amount : Math.abs(x.amount), category: x.category, account: x.kind==="Chuyển"&&x.amount<0?"":recon.account,toAccount:x.kind==="Chuyển"&&x.amount<0?recon.account:"", group: "Quỹ chung", source: "Sao kê" });
+  const missItem = x => ({ payer:accOf(recon.account)?.owner,ref:x.ref,sub:x.sub,store: x.desc, date: x.date, kind: x.kind, total: x.kind === "Chi" ? x.amount : Math.abs(x.amount), category: x.category, account: x.kind==="Chuyển"&&x.amount<0?"":recon.account,toAccount:x.kind==="Chuyển"&&x.amount<0?recon.account:"", group: "Quỹ chung", source: "Sao kê" });
   async function redo() { await loadReport(); recon = (await call("reconcile", { account: recon.account, ...statement })).data; renderRecon(); }
   $("st-result").onclick = e => {
     const d = e.target.dataset, again = () => statement.csv ? setTimeout(() => run(null, "", redo)) : (renderRecon(), 0);
@@ -1207,7 +1289,7 @@
   }
 
   /* ---------- Cài đặt ---------- */
-  function setDefaultPayer(p) { store.set("DEFAULT_PAYER", p); selectPayer(p); }
+  function setDefaultPayer(p) { store.set("DEFAULT_PAYER", p); selectPayer(p); $("me-look").textContent = p; }
   async function saveSetup() {
     const url = $("cfg-url").value.trim(), pin = $("cfg-pin").value.trim();
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return toast("URL phải bắt đầu bằng https://script.google.com và kết thúc bằng /exec");
@@ -1219,7 +1301,7 @@
     });
   }
   function saveWifeEmail() { run(null, "", async () => { await call("saveConfig", { wifeEmail: $("cfg-wife").value }); $("cfg-wife").blur(); toast("Đã lưu email"); }); }
-  function scanEmail() { run($("scanBtn"), "Đang quét…", async () => { const j = await call("scanEmail",{days:+$("scanDays").value}); toast(`Thêm ${j.added} khoản, đã có ${j.merged}, chờ ${j.pending}`); await loadReport(); }); }
+  function scanEmail() { run($("scanBtn"), "Đang quét…", async () => { const j = await call("scanEmail",{days:+$("scanDays").value}); toast(`Thêm ${j.added} khoản, tự gộp ${j.auto}, chờ ${j.pending}, báo trừ thẻ ${j.notices}`); await loadReport(); }); }
   function saveRetention() { run(null, "", async () => { await call("saveConfig", { retentionDays: $("cfg-retention").value }); toast("Đã lưu thời hạn giữ ảnh"); }); }
   function cleanNow() {
     if (offline()) return;
@@ -1319,8 +1401,16 @@
     const bills=report.pending||[], joins=report.joins||[];
     const due=bills.filter(t=>t.pending==="Hóa đơn");
     $("pending").hidden=!bills.length;
-    $("pending").innerHTML=`<h2>Chờ xác nhận · ${bills.length}</h2><p class="small muted">Chưa tính vào chi tiêu · Hóa đơn ${yen(sum(due,t=>t.total))}</p>`+bills.map(t=>`<div class="sep"><div class="row"><b>${esc(t.store)}</b><b>${yen(t.total)}</b></div><p class="small muted">${esc(t.pending)} · ${dm(t.date)} · ${esc(t.source)}</p>
+    $("pending-count").textContent=bills.length;
+    $("pending-list").innerHTML=`<p class="small muted">Chưa tính vào chi tiêu · Hóa đơn ${yen(sum(due,t=>t.total))}</p>`+bills.map(t=>`<div class="sep"><div class="row"><b>${esc(t.store)}</b><b>${yen(t.total)}</b></div><p class="small muted">${esc(t.pending)} · ${dm(t.date)} · ${esc(t.source)}</p>
       <div class="row"><button class="link" data-pay="${esc(t.id)}">Ghi sổ</button>${t.pending!=="Nạp ví"?`<button class="link" data-join="${esc(t.id)}">Gộp</button>`:""}<button class="link" data-skip="${esc(t.id)}">Bỏ qua</button></div></div>`).join("");
+    const fresh=joins.filter(j=>j.auto&&!j.seen).sort((a,b)=>b.mergedAt-a.mergedAt);
+    const from=(s,a)=>[/^http/.test(s)?"Ảnh hóa đơn":s,accLabel(a)].filter(Boolean).join(" · ");
+    $("auto").hidden=!fresh.length;$("auto-count").textContent=fresh.length;
+    $("auto-list").innerHTML=`<p class="small muted">Cùng ngày, cùng số tiền nên chỉ tính một lần. Nếu là hai lần mua khác nhau, bấm Tách ra.</p>`+fresh.map(j=>`<div class="sep"><div class="row"><span class="small muted">${dm(j.date)}</span><b>${yen(j.total)}</b></div>
+      <div class="pair"><span>Giữ: <b>${esc(j.name)}</b> <span class="muted">${esc(from(j.keepSource,j.keepAccount))}</span></span><span>Không tính: <b>${esc(j.store)}</b> <span class="muted">${esc(from(j.source,j.account))}</span></span></div>
+      <div class="acts" style="padding:8px 0 0"><button data-ack="${esc(j.id)}">Đúng rồi</button><button data-undo="${esc(j.id)}">Tách ra</button></div></div>`).join("")+(fresh.length>1?`<button class="btn ghost" style="margin-top:12px" data-ack="${esc(fresh.map(j=>j.id).join(","))}">Đúng hết ${fresh.length} khoản</button>`:"");
+    $("joins-count").textContent=joins.length+" khoản";
     $("joins").hidden=!joins.length;
     $("join-list").innerHTML=joins.map(j=>`<div class="row sep"><span>${esc(j.store)} → ${esc(j.name)}<br><small>${dm(j.date)} · ${yen(j.total)}</small></span><button class="link" data-undo="${esc(j.id)}">Hoàn tác</button></div>`).join("");
   }
@@ -1338,7 +1428,7 @@
     await call("combine",{keep:$("keepTx").value,drop:dropTx.id});$("mergeDlg").close();await loadReport();toast("Đã gộp · Có thể hoàn tác ở Giao dịch")
   });
   document.addEventListener("click",e=>{
-    const b=e.target.closest("[data-pay],[data-join],[data-skip],[data-undo],[data-separate],[data-say]");
+    const b=e.target.closest("[data-pay],[data-join],[data-skip],[data-undo],[data-separate],[data-say],[data-ack]");
     if(!b)return;
     const d=b.dataset;
     if(d.say)return dictate(d.say,b);
@@ -1346,8 +1436,9 @@
     if(d.join&&item)return chooseJoin(item);
     if(d.pay&&item)return openTx({...item,id:"",billId:item.id,date:today(),kind:item.pending==="Nạp ví"?"Chuyển":item.pending==="Tiền vào"?"Thu":"Chi"});
     if(d.skip&&!confirm("Bỏ qua thông báo này và lưu trong DaXoa?"))return;
-    if(d.undo&&!confirm("Khôi phục dòng trước khi gộp?"))return;
+    if(d.undo&&!confirm("Tách thành hai khoản riêng? Cả hai sẽ được tính vào chi tiêu."))return;
     run(b,"…",async()=>{
+      if(d.ack)await call("ackJoin",{ids:d.ack.split(",")});
       if(d.undo)await call("undoJoin",{id:d.undo});
       if(d.skip)await call("dismissBill",{id:d.skip});
       if(d.separate)await call("combine",{drop:item.id,keep:item.duplicate,separate:true});
@@ -1415,7 +1506,7 @@
 
   readShareLink(); setTheme(theme); selectPayer(payer);
   $("cfg-payer").value = payer; $("cfg-url").value = API_URL; $("cfg-pin").value = PIN_CODE;
-  switchMode("photo"); initSpeech(); go("home");
+  applyFolds(document); switchMode("photo"); initSpeech(); go("home");
 </script>
 </body>
 </html>
