@@ -110,8 +110,15 @@
     .donut > svg { display: block; width: 100%; transform: rotate(-90deg); }
     .donut circle { fill: none; stroke-width: 17; }
     .hole { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .hole svg { width: 34px; height: 34px; }
-    .hole b { font-size: 12px; }
+    .hole svg { width: 78px; height: 78px; }
+    .spent { text-align: right; line-height: 1.1; }
+    .spent small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .spent b { font-size: clamp(28px, 9vw, 36px); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .spent.hot b { color: var(--bad); }
+    .mood { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+    .alert { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 4px; border-radius: 50%; background: #d32030; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; vertical-align: 2px; }
+    .pig-shake { animation: pigshake .5s ease-in-out 4; transform-origin: 50% 60%; }
+    @keyframes pigshake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
     .bars { display: flex; align-items: flex-end; gap: 5px; height: 152px; }
     .bar { flex: 1; min-width: 0; max-width: 34px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
     .bar em { font-style: normal; font-size: 10px; font-weight: 600; }
@@ -183,7 +190,7 @@
     nav button[aria-current="page"] { color: var(--accent-text); font-weight: 700; }
 
     #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; width: max-content; max-width: min(390px, calc(100vw - 28px)); background: var(--text); color: var(--page); border-radius: 12px; padding: 11px 16px; font-weight: 600; font-size: 13px; text-align: center; }
-    @media (prefers-reduced-motion: reduce) { summary .chev { transition: none; } .mic.on { animation: none; outline: 6px solid var(--accent-soft); } }
+    @media (prefers-reduced-motion: reduce) { summary .chev { transition: none; } .pig-shake { animation: none; } .mic.on { animation: none; outline: 6px solid var(--accent-soft); } }
   
     .btn.add-now {width:auto;display:flex;align-items:center;gap:6px;font-size:15px;box-shadow:0 4px 14px #0003;flex:none}
     nav [data-page="add"] {color:var(--accent-text);font-weight:800;font-size:12px;padding-top:0}
@@ -314,6 +321,13 @@
       <span class="row"><span class="small muted" data-loading role="status" hidden>Đang tải…</span><button class="link" data-foldall>Thu gọn</button></span>
     </div>
 
+    <details class="card" data-fold="overview" open><summary><span>Tổng quan chi tiêu<small class="mood" id="h-mood"></small></span><span class="spent"><small>Đã tiêu</small><b id="h-spent">–</b></span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
+      <div id="h-overview"></div><div id="h-detail" class="sep breakdown" hidden></div>
+      <details class="sep" data-fold="weeks"><summary><span>Theo tuần và người trả</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
+      <div class="hbars" id="h-weeks"></div>
+      <div class="sep small" id="h-people"></div></details>
+    </details>
+
     <details class="card" data-fold="auto" id="auto" hidden><summary><span>Đã tự gộp, cần xem lại</span><b class="count" id="auto-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="auto-list"></div></details>
     <details class="card" data-fold="notices" id="notices" hidden><summary><span>Email báo sắp trừ tiền</span><b class="val" id="notice-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="notice-list" class="list"></div></details>
     <details class="card" data-fold="pending" id="pending" hidden><summary><span>Chờ xác nhận</span><b class="count" id="pending-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="pending-list"></div></details>
@@ -325,7 +339,7 @@
         <div>
           <div class="muted small">Ngân sách gia đình</div>
           <div class="big" id="h-budget">–</div>
-          <div class="small">Đã chi: <b id="h-spent">–</b></div>
+          
         </div>
         <div class="right">
           <div class="muted small" id="h-left-label">Còn lại</div>
@@ -339,13 +353,6 @@
         <button class="btn add-now" onclick="go('add')"><svg class="ic"><use href="#i-plus"/></svg>Thêm chi tiêu</button>
       </div>
     </div>
-
-    <details class="card" data-fold="overview" open><summary><span>Tổng quan chi tiêu</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
-      <div id="h-overview"></div><div id="h-detail" class="sep breakdown" hidden></div>
-      <details class="sep" data-fold="weeks"><summary><span>Theo tuần và người trả</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
-      <div class="hbars" id="h-weeks"></div>
-      <div class="sep small" id="h-people"></div></details>
-    </details>
 
     <details class="card" data-fold="recent" open><summary><span>Giao dịch gần đây</span><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary>
       <div id="h-recent"></div>
@@ -697,7 +704,7 @@
     $("theme-icon").setAttribute("href", "#" + next.motif);
     all(".theme", b => b.setAttribute("aria-pressed", b.dataset.t === t));
     document.querySelector('meta[name="theme-color"]').content = l.bar;
-    setAppIcon();
+    setAppIcon(); if (report) drawMood();
   }
   // Tạo icon và manifest từ linh vật, không cần file ảnh kèm theo
   function setAppIcon() {
@@ -783,7 +790,7 @@
     $("h-review").hidden = !d.reviewCount; $("h-review-text").textContent = `${d.reviewCount} khoản cần bạn xem lại`;
 
     const limit = d.budget;
-    $("h-spent").textContent = yen(d.spent);
+    $("h-spent").textContent = yen(d.spent); drawMood();
     if (limit) {
       const left = limit - d.spent, over = left < 0;
       $("h-budget").textContent = yen(limit); $("h-left-label").textContent = over ? "Vượt mức" : "Còn lại";
@@ -837,12 +844,49 @@
     selectedCat=selectedCat===b.dataset.cat?"":b.dataset.cat; breakdown();
     if(selectedCat) $(page==="budget"?"b-detail":"h-detail").scrollIntoView({block:"nearest"});
   });
+  /* ---------- Heo đổi nét mặt theo số tiền đã tiêu ---------- */
+  const BIG_SPEND = 10000; // trên 1 man thì có dấu than
+  const MOODS = ["Heo no nê, ví còn dày", "Heo vẫn ổn", "Heo bắt đầu lo", "Heo hoảng hốt rồi!", "Heo cháy túi, đói meo!"];
+  // Có ngân sách thì tính theo phần trăm đã dùng, chưa đặt thì theo số tiền
+  function moodLevel() {
+    const v = report.spent, b = report.budget, steps = b ? [.5, .8, 1, 1.2].map(x => x * b) : [50000, 100000, 200000, 300000];
+    return steps.filter(x => v >= x).length;
+  }
+  function drawMood() {
+    const n = moodLevel();
+    $("h-mood").textContent = MOODS[n]; $("h-spent").parentElement.classList.toggle("hot", n >= 3);
+    all("[data-pigface]", x => x.innerHTML = pigFace(n));
+  }
+  function pigFace(n) {
+    const wife = LOOK[theme].pig === "pig-wife";
+    const [ear, skin, ink, nose, hole] = wife ? ["#ee94a2", "#fcc5cc", "#7a3340", "#ee94a2", "#7a3340"] : ["#a51a27", "#4a4e56", "#f3f3f4", "#c9202f", "#fff"];
+    const ln = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const eye = (r, pr, dy = 0) => [21.5, 42.5].map(x => `<circle cx="${x}" cy="31" r="${r}" fill="#fff" stroke="${wife ? ink : "#1d1f23"}" stroke-width="1.4"/><circle cx="${x}" cy="${31 + dy}" r="${pr}" fill="#1d1f23"/>`).join("");
+    const drop = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0-5C3-1 4 1 4 3a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#63b9f2" stroke="#2674ad" stroke-width="1"/>`;
+    const mouth = (rx, ry) => `<ellipse cx="32" cy="52" rx="${rx}" ry="${ry}" fill="#5b1020" stroke="${ink}" stroke-width="1.6"/>`;
+    const face = [
+      // no nê: mắt cười, má hồng, miệng cười
+      ln("M16.500 32q5-7 10 0M37.500 32q5-7 10 0", 2.8) + `<circle cx="13.500" cy="40" r="3.400" fill="#f59aa8"/><circle cx="50.500" cy="40" r="3.400" fill="#f59aa8"/>` + ln("M25 50q7 6.500 14 0"),
+      // ổn: mắt mở, cười nhẹ
+      `<circle cx="21.500" cy="32" r="2.800" fill="${ink}"/><circle cx="42.500" cy="32" r="2.800" fill="${ink}"/>` + ln("M27.500 51q4.500 3 9 0"),
+      // lo: mày nhíu, một giọt mồ hôi, miệng mếu
+      eye(4.6, 2.2, 1) + ln("M15.500 25l8-3.500M48.500 25l-8-3.500") + ln("M26.500 52.500q2.700-3 5.500 0t5.500 0") + drop(54, 20),
+      // hoảng hốt: mắt trợn, miệng há, mồ hôi bắn
+      eye(6.6, 1.7) + ln("M13.500 21l8-3M50.500 21l-8-3") + mouth(5.5, 4.6) + drop(56, 17, 1.1) + drop(8, 17, 1.1) + drop(60, 30, .7) + drop(4, 30, .7),
+      // cháy túi: mắt xoáy chữ X, má hóp, lè lưỡi, nước mắt, miếng vá
+      ln("M17.500 27l8 8M25.500 27l-8 8M38.500 27l8 8M46.500 27l-8 8", 2.8) + ln("M12.500 41q4 3 3 8M51.500 41q-4 3-3 8", 1.8) + mouth(6, 3.6) + `<path d="M31 52h6v5a3 3 0 0 1-6 0z" fill="#ff8d9c" stroke="${ink}" stroke-width="1.200"/>` + drop(18, 42, .8) + drop(46, 42, .8) + `<g transform="rotate(-14 41 18)"><rect x="35" y="14.500" width="12" height="7" rx="1.500" fill="#e8c27a" stroke="#7d5a1e" stroke-width="1"/><path d="M38 13v3M41 13v3M44 13v3M38 20v3M41 20v3M44 20v3" stroke="#7d5a1e" stroke-width="1"/></g>`
+    ][n];
+    const thin = n === 4 ? 21 : 25; // đói thì gầy đi
+    return `<svg viewBox="-2 0 68 64" role="img" aria-label="${MOODS[n]}"${n >= 3 ? ' class="pig-shake"' : ""}><path d="M12 24C6 12 12 7 25 14zM52 24c6-12 0-17-13-10z" fill="${ear}" stroke="${ink}" stroke-width="2.200" stroke-linejoin="round"/><ellipse cx="32" cy="36" rx="${thin}" ry="23" fill="${skin}" stroke="${ink}" stroke-width="2.200"/>
+      <ellipse cx="32" cy="41.500" rx="8.500" ry="5.800" fill="${nose}" stroke="${ink}" stroke-width="1.800"/><ellipse cx="29" cy="41.500" rx="1.500" ry="2.200" fill="${hole}"/><ellipse cx="35" cy="41.500" rx="1.500" ry="2.200" fill="${hole}"/>${face}</svg>`;
+  }
+
   function renderChart(cats) {
     if(!cats.some(([name])=>name===selectedCat)) selectedCat="";
     const total = sum(cats, c => c[1]);
     if (!total) {
       breakdown();
-      $("h-overview").innerHTML = `<p class="muted" style="padding:18px 0">Tháng này chưa có khoản chi nào.</p>`;
+      $("h-overview").innerHTML = `<div class="row" style="justify-content:flex-start;padding:10px 0"><span class="hole" data-pigface style="position:static">${pigFace(moodLevel())}</span><p class="muted">Tháng này chưa có khoản chi nào.</p></div>`;
       $("b-cats").innerHTML = `<p class="muted">Chưa có dữ liệu.</p>`; return;
     }
     let at = 0;
@@ -852,7 +896,7 @@
     }).join("");
     const pct = v => { const p = v / total * 100; return p < 1 ? "<1%" : Math.round(p) + "%"; };
     const bars = cats.map(([k, v], i) => `<button class="bar" data-cat="${esc(k)}" aria-label="${esc(k)}"><em>${pct(v)}</em><i style="height:${v / cats[0][1] * 84}px;background:${report.prefs?.[k]?.color||"var(--c"+(i%10)+")"}"></i><span><small>${esc((CATS[k] || [0, k])[1])}</small></span></button>`).join("");
-    $("h-overview").innerHTML = `<div class="overview"><div class="donut"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs}</svg><div class="hole"><svg aria-hidden="true"><use data-mascot href="#${LOOK[theme].pig}"/></svg><b>${yen(total)}</b></div></div><div class="bars">${bars}</div></div>`;
+    $("h-overview").innerHTML = `<div class="overview"><div class="donut"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs}</svg><div class="hole" data-pigface>${pigFace(moodLevel())}</div></div><div class="bars">${bars}</div></div>`;
     $("b-cats").innerHTML = cats.map(([k, v], i) => `<button data-cat="${esc(k)}"><div class="row"><span>${esc(titleOf(k))}</span><b>${yen(v)}</b></div><div class="meter" style="margin-top:5px"><i style="width:${v / total * 100}%;background:${report.prefs?.[k]?.color||"var(--c"+(i%10)+")"}"></i></div></button>`).join("");
     breakdown();
   }
@@ -863,7 +907,7 @@
       const tag = t.kind === "Chuyển" ? "Chuyển tiền" : t.kind === "Thu" ? "Thu" : (t.parts?.length>1?"Nhiều danh mục":titleOf(t.category)+(t.sub?" · "+t.sub:"")) + (t.group === "Cá nhân" ? " · Riêng" : t.group === COMPANY ? (t.reimb === "Đã hoàn" ? " · Đã hoàn" : " · Chờ hoàn") : "");
       return `<div class="entry"><button class="tx" data-tx="${esc(t.id)}">${icon(ic)}
         <span><b>${t.electricity && !/^tiền điện/i.test(t.store) ? "Tiền điện" : esc(t.store)}</b>${t.electricity && !/^tiền điện/i.test(t.store) ? `<span class="muted">${esc(t.store)}</span><br>` : ""}<span class="muted">${esc(tag)}${t.account ? "<br>" + esc(accLabel(t.account)) : ""}</span>${t.review ? `<span class="tag">${esc(t.review)}</span>` : ""}</span>
-        <span class="amt"><b class="${t.kind === "Thu" ? "good" : ""}">${t.kind === "Thu" ? "+" : ""}${yen(t.total)}</b><span class="muted"><svg class="who" role="img" aria-label="${esc(t.payer)}"><use href="#${pigOf(t.payer)}"/></svg>${dm(t.date)}</span></span></button>
+        <span class="amt"><b class="${t.kind === "Thu" ? "good" : ""}">${t.kind === "Chi" && t.total > BIG_SPEND ? '<i class="alert" role="img" aria-label="Khoản chi trên 1 man" style="font-style:normal">!</i>' : ""}${t.kind === "Thu" ? "+" : ""}${yen(t.total)}</b><span class="muted"><svg class="who" role="img" aria-label="${esc(t.payer)}"><use href="#${pigOf(t.payer)}"/></svg>${dm(t.date)}</span></span></button>
         <button class="more" data-more aria-expanded="${!!t.duplicate}" aria-label="Thao tác với ${esc(t.store)}">⋯</button></div>
         <div class="acts" ${t.duplicate ? "" : "hidden"}><button data-tx="${esc(t.id)}">Sửa</button>${t.kind === "Chi" ? `<button data-join="${esc(t.id)}">Gộp</button>` : ""}${t.duplicate ? `<button data-separate="${esc(t.id)}">Giữ cả hai</button>` : ""}<button class="bad" data-remove-tx="${esc(t.id)}">Xóa</button></div>`;
     }).join("") || `<p class="muted" style="padding:12px 0">Không có giao dịch nào.</p>`;
