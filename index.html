@@ -330,6 +330,7 @@
 
     <details class="card" data-fold="auto" id="auto" hidden><summary><span>Đã tự gộp, cần xem lại</span><b class="count" id="auto-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="auto-list"></div></details>
     <details class="card" data-fold="notices" id="notices" hidden><summary><span>Email báo sắp trừ tiền</span><b class="val" id="notice-sum"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="notice-list" class="list"></div></details>
+    <p class="card small muted" id="receipt-queue" role="status" hidden></p>
     <details class="card" data-fold="pending" id="pending" hidden><summary><span>Chờ xác nhận</span><b class="count" id="pending-count"></b><svg class="ic chev" aria-hidden="true"><use href="#i-right"/></svg></summary><div id="pending-list"></div></details>
     <button id="h-review" class="note row" onclick="setFilter('review');go('tx')" hidden><span id="h-review-text"></span><svg class="ic"><use href="#i-right"/></svg></button>
 
@@ -395,24 +396,19 @@
     <button class="btn ghost" data-say="transfer"><svg class="ic"><use href="#i-mic"/></svg> Chuyển tiền bằng giọng nói</button>
     <div id="box-photo" class="card stack">
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-      <input type="file" id="galleryInput" accept="image/*" hidden />
-      <button class="drop" onclick="$('cameraInput').click()">
-        <span id="photo-empty" style="display:contents">
-          <span class="dot"><svg class="ic"><use href="#i-camera"/></svg></span>
-          <b>Chạm để chụp hóa đơn</b>
-          <span class="small muted">AI bắt đầu đọc ngay khi có ảnh</span>
-        </span>
-        <img id="preview-img" alt="Ảnh hóa đơn đã chọn" hidden />
-      </button>
-      <div class="two">
-        <button class="btn ghost" onclick="$('cameraInput').click()">Chụp ảnh</button>
-        <button class="btn ghost" onclick="$('galleryInput').click()">Chọn ảnh có sẵn</button>
-      </div>
-      <div class="field"><label for="noteInput">Ghi chú thêm</label>
-        <div class="inline"><input type="text" id="noteInput" placeholder="VD: Hóa đơn công ty" />
+      <input type="file" id="galleryInput" accept="image/*" multiple hidden />
+      <p class="small muted">Mỗi ảnh chụp một hóa đơn. Bạn có thể chụp liên tiếp hoặc chọn nhiều ảnh để gửi cùng lúc.</p>
+      <div class="field"><label for="noteInput">Ghi chú cho lần gửi tiếp theo</label>
+        <div class="inline"><input type="text" id="noteInput" placeholder="VD: Hóa đơn công ty" maxlength="500" />
         <button id="noteMic" class="btn ghost" aria-label="Đọc ghi chú" aria-pressed="false" onclick="toggleNote()"><svg class="ic"><use href="#i-mic"/></svg></button></div>
         <small id="noteStatus" role="status"></small></div>
-      <button class="btn" id="photoBtn" onclick="readPhoto()" disabled>Đọc hóa đơn</button>
+      <div class="two">
+        <button class="btn" onclick="$('cameraInput').click()"><svg class="ic"><use href="#i-camera"/></svg> Chụp ảnh</button>
+        <button class="btn ghost" onclick="$('galleryInput').click()">Chọn nhiều ảnh</button>
+      </div>
+      <p id="photo-status" class="small muted" role="status" hidden></p>
+      <div id="photo-errors" class="stack" hidden></div>
+      <button class="link" onclick="go('home'); loadReport()">Xem kết quả ở Trang chủ</button>
     </div>
 
     <div id="box-voice" class="card stack" hidden>
@@ -664,7 +660,7 @@
   let theme = normTheme(store.get("APP_THEME"));
   let payer = store.get("DEFAULT_PAYER") || "Heo Chồng";
   let report = null, month = "", filter = "all", loadSeq = 0;
-  let photo = "", reading = null, editing = null, kind = "Chi", accEditing = null, statement = { images: [], csv: "" }, recon = null;
+  let editing = null, kind = "Chi", accEditing = null, statement = { images: [], csv: "" }, recon = null;
   let recognition = null, recording = false;
 
   function emptyReport() {
@@ -767,12 +763,12 @@
     try {
       const d = await call("report", { month });
       if (seq !== loadSeq) return;
-      if(!(d.version>=5))throw Error("Hãy triển khai Code.gs v5 trước khi dùng giao diện mới");
+      if(!(d.version>=6))throw Error("Hãy triển khai Code.gs v6 trước khi dùng giao diện mới");
       report = d; month = d.month === d.currentMonth ? "" : d.month; render();
     } catch (err) {
       if (seq !== loadSeq) return;
       $("load-error-msg").textContent = "Không tải được số liệu: " + err.message; $("load-error").hidden = false;
-    } finally { if (seq === loadSeq) all("[data-loading]", x => x.hidden = true); }
+    } finally { if (seq === loadSeq) { all("[data-loading]", x => x.hidden = true); scheduleReceiptPoll(); } }
   }
   all("[data-step]", b => b.onclick = () => {
     if (!report) return;
@@ -1017,7 +1013,7 @@
     $("tx-title").textContent = x.id ? "Sửa giao dịch" : x.source || x.from ? "Kiểm tra trước khi lưu" : "Ghi khoản mới";
     const doubt = (x.unsure || []).map(f => FIELD_VI[f]), last = store.get("LAST_ACC_" + payer) || "";
     $("tx-hint").hidden = !doubt.length && !x.review;
-    $("tx-hint").textContent = x.review?.includes("Có thể trùng") ? "Có thể trùng. Bấm Lưu để xác nhận là khoản riêng, hoặc Xóa nếu ghi hai lần." : x.review ? x.review + ". Sửa nếu cần rồi bấm lưu." : `Chưa chắc: ${doubt.join(", ")}. Hãy kiểm tra.`;
+    $("tx-hint").textContent = x.review?.includes("Có thể trùng") ? "Có thể trùng. Kiểm tra giao dịch đã ghi trước khi xác nhận khoản riêng." : x.review ? x.review + ". Sửa nếu cần rồi bấm lưu." : `Chưa chắc: ${doubt.join(", ")}. Hãy kiểm tra.`;
     $("ed-total").value = x.total || ""; $("ed-date").value = x.date || today(); $("ed-store").value = x.store || "";
     $("ed-account").value = x.account || (x.id || x.unsure ? "" : last); if ($("ed-account").selectedIndex < 0) $("ed-account").value = "";
     $("ed-to").value = x.toAccount || "";
@@ -1053,11 +1049,7 @@
       const j = await call("save", { force,mergeId, remember:kind==="Chi"&&$("remember").checked, keepSeparate: !!x.review?.includes("Có thể trùng"), item: { id: x.id, payer: edPayer, billId:x.billId,ref:x.ref,sub:$("ed-sub").value,parts:kind==="Chi"?x.parts:[],note:$("ed-note").value,source: x.source, kind, total: $("ed-total").value, date: $("ed-date").value, store: $("ed-store").value.trim(), account, toAccount, category: kind === "Chi" ? $("ed-cat").value : "Khác", group: kind === "Chi" ? $("ed-group").value : "Quỹ chung", personal: kind === "Chi" && $("ed-group").value === "Quỹ chung" ? $("ed-personal").value : 0 } });
       if (j.status === "duplicate") { $("joinNew").hidden=!j.mergeId;$("joinNew").dataset.keep=j.mergeId||""; $("tx-dup-msg").textContent = j.message; $("tx-dup").hidden = false; $("tx-dup").scrollIntoView({ block: "center" }); return; }
       if (!x.id) store.set("LAST_ACC_" + edPayer, account);
-      if (x.from === "photo") {
-        // Lưu ảnh lên Drive ở phía sau, không bắt người dùng chờ
-        call("attachImage", { id: j.data.id, image: x.image, payer: edPayer }).catch(e => toast("Đã ghi sổ nhưng chưa lưu được ảnh: " + e.message));
-        if (photo === x.image) clearPhoto();
-      } if (x.from === "voice") $("voiceText").value = "";
+      if (x.from === "voice") $("voiceText").value = "";
       if (x.done) x.done();
       $("dlg-tx").close(); toast(j.auto?`Đã tự gộp với "${j.twin}" cùng ngày, cùng số tiền. Xem lại ở Trang chủ.`:j.merged?"Đã gộp, có thể hoàn tác ở Giao dịch":x.id ? "Đã lưu thay đổi" : `Đã ghi ${j.data.store}: ${yen(j.data.total)}`); await loadReport();
     });
@@ -1139,49 +1131,79 @@
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q));
       };
-      img.onerror = () => no(new Error("Không đọc được ảnh, hãy thử JPG hoặc PNG")); img.src = url;
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error("Không đọc được ảnh, hãy thử JPG hoặc PNG")); }; img.src = url;
     });
   }
-  $("cameraInput").onchange = $("galleryInput").onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { photo = await shrink(f, 960, 2400, 0.72); $("preview-img").src = photo; $("preview-img").hidden = false; $("photo-empty").style.display = "none"; $("photoBtn").disabled = false; preRead(); } catch (err) { toast(err.message); }
-    e.target.value = "";
+
+  const receiptUploads = [];
+  let uploadingReceipts = false;
+  function renderReceiptUploads() {
+    const errors = receiptUploads.filter(job => job.error);
+    $("photo-errors").hidden = !errors.length;
+    $("photo-errors").innerHTML = errors.map(job =>
+      `<div class="sep"><p class="small">${esc(job.file.name)} · ${esc(job.error)}</p>
+      <button class="link" data-retry-receipt="${job.id}">Gửi lại</button>
+      <button class="link" data-remove-receipt="${job.id}">Bỏ ảnh</button></div>`).join("");
+  }
+  $("photo-errors").onclick = e => {
+    const b = e.target.closest("[data-retry-receipt],[data-remove-receipt]");
+    if (!b) return;
+    const i = receiptUploads.findIndex(job => job.id === (b.dataset.retryReceipt || b.dataset.removeReceipt));
+    if (i < 0) return;
+    if (b.dataset.removeReceipt) receiptUploads.splice(i, 1);
+    else receiptUploads[i].error = "";
+    renderReceiptUploads();
+    uploadReceipts();
   };
-  function clearPhoto() { photo = ""; reading = null; $("noteInput").value = ""; $("preview-img").hidden = true; $("photo-empty").style.display = "contents"; $("photoBtn").disabled = true; }
-  // Đọc ngay khi vừa có ảnh, thường xong trước khi gõ ghi chú
-  function preRead() {
-    if (!API_URL) return;
-    const img = photo, job = { img, promise: call("parseImage", { image: img, note: "", payer }).then(j => j.data) };
-    reading = job; $("photoBtn").textContent = "AI đang đọc hóa đơn…";
-    const mine = () => reading === job && !$("photoBtn").disabled;
-    job.promise.then(d => {
-      if (reading !== job) return; $("photoBtn").textContent = "Đọc hóa đơn"; job.done = true;
-      // Đang gõ ghi chú, đã sang trang khác hoặc đang mở hộp thoại thì chờ người dùng bấm
-      if (!noteRec && mine() && page === "add" && !$("box-photo").hidden && !$("noteInput").value.trim() && document.activeElement !== $("noteInput") && !document.querySelector("dialog[open]")) showPhoto(d, img);
-      else if (mine()) toast("Đã đọc xong hóa đơn");
-    }, () => { if (reading === job) { reading = null; $("photoBtn").textContent = "Đọc hóa đơn"; if (!$("photoBtn").disabled) toast("Chưa đọc được, hãy bấm Đọc hóa đơn để thử lại"); } });
+  $("cameraInput").onchange = $("galleryInput").onchange = e => {
+    const files = Array.from(e.target.files);
+    e.target.value = "";
+    if (!files.length || offline()) return;
+    const note = $("noteInput").value.trim();
+    $("noteInput").value = "";
+    files.forEach(file => receiptUploads.push({file, id: crypto.randomUUID(), payer, note, api: API_URL, error: ""}));
+    uploadReceipts();
+  };
+  async function uploadReceipts() {
+    if (uploadingReceipts || offline()) return;
+    uploadingReceipts = true;
+    let sent = 0;
+    const status = $("photo-status");
+    status.hidden = false;
+    status.textContent = "Đang gửi ảnh hóa đơn…";
+    try {
+      let job;
+      while ((job = receiptUploads.find(item => !item.error))) {
+        try {
+          if (job.api !== API_URL) throw Error("Kết nối sổ đã đổi. Hãy mở lại sổ đã chọn ảnh.");
+          const image = await shrink(job.file, 1400, 3000, 0.83);
+          if (job.api !== API_URL) throw Error("Kết nối sổ đã đổi.");
+          await call("queueReceipt", {id: job.id, image, payer: job.payer, note: job.note});
+          receiptUploads.splice(receiptUploads.indexOf(job), 1);
+          sent++;
+        } catch (err) {
+          job.error = err.message;
+        }
+        renderReceiptUploads();
+      }
+    } finally {
+      uploadingReceipts = false;
+      status.textContent = [
+        sent ? `Đã nhận ${sent} ảnh. AI sẽ phân loại cho bạn.` : "",
+        receiptUploads.length ? `${receiptUploads.length} ảnh chưa gửi được.` : ""
+      ].filter(Boolean).join(" ");
+      if (sent) { toast(`Đã nhận ${sent} ảnh. AI sẽ phân loại cho bạn.`); loadReport(); }
+    }
   }
-  async function showPhoto(d, img) { if (!report) await loadReport(); openTx({ ...d, from: "photo", image: img, source: "Ảnh hóa đơn" }); }
-  // Hiểu các ghi chú quen thuộc ngay trên máy; trả về null nếu cần hỏi AI
-  function applyNote(d, note) {
-    const s = note.toLowerCase().normalize("NFC").trim(); if (!s) return d;
-    if (/^(bill |hóa đơn |chi phí )?(công ty|hoàn ứng)( hoàn ứng)?$/.test(s)) return { ...d, group: COMPANY, personal: 0 };
-    if (/^(đồ |mua )?(riêng|cá nhân)$/.test(s)) return { ...d, group: "Cá nhân", personal: 0 };
-    const m = s.match(/^(?:đồ )?riêng (\d[\d.,]*) ?(?:yên|¥|円)?$/);
-    if (m) { const v = Number(m[1].replace(/[.,]/g, "")); return v < d.total ? { ...d, group: "Quỹ chung", personal: v } : null; }
-    return null;
+  let receiptPoll;
+  function scheduleReceiptPoll() {
+    clearTimeout(receiptPoll);
+    if (report?.receiptQueue && !document.hidden) receiptPoll = setTimeout(loadReport, 30000);
   }
-  async function readPhoto() {
-    if(noteRec) {noteRec.stop();return toast("Kiểm tra ghi chú rồi bấm Đọc hóa đơn");}
-    const img = photo, note = $("noteInput").value;
-    await run($("photoBtn"), "AI đang đọc hóa đơn…", async () => {
-      let d = null;
-      if (reading && reading.img === img) d = applyNote(await reading.promise, note);
-      if (!d) d = (await call("parseImage", { image: img, note, payer })).data;
-      await showPhoto({...d,note}, img);
-    });
-    $("photoBtn").textContent = "Đọc hóa đơn"; $("photoBtn").disabled = !photo;
-  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && API_URL) loadReport();
+    else clearTimeout(receiptPoll);
+  });
 
   const WORDS = [
     ["Gia đình", /bỉm|tã|sữa bột|sữa cho bé|cho bé|cho con|em bé|đồ chơi|nhà trẻ|mẫu giáo/],
@@ -1443,11 +1465,13 @@
   }
   function drawInbox(){
     const bills=report.pending||[], joins=report.joins||[];
+    $("receipt-queue").hidden = !report.receiptQueue;
+    $("receipt-queue").textContent = report.receiptQueue ? `${report.receiptQueue} hóa đơn đang chờ AI phân loại` : "";
     const due=bills.filter(t=>t.pending==="Hóa đơn");
     $("pending").hidden=!bills.length;
     $("pending-count").textContent=bills.length;
-    $("pending-list").innerHTML=`<p class="small muted">Chưa tính vào chi tiêu · Hóa đơn ${yen(sum(due,t=>t.total))}</p>`+bills.map(t=>`<div class="sep"><div class="row"><b>${esc(t.store)}</b><b>${yen(t.total)}</b></div><p class="small muted">${esc(t.pending)} · ${dm(t.date)} · ${esc(t.source)}</p>
-      <div class="row"><button class="link" data-pay="${esc(t.id)}">Ghi sổ</button>${t.pending!=="Nạp ví"?`<button class="link" data-join="${esc(t.id)}">Gộp</button>`:""}<button class="link" data-skip="${esc(t.id)}">Bỏ qua</button></div></div>`).join("");
+    $("pending-list").innerHTML=`<p class="small muted">Chưa tính vào chi tiêu · Hóa đơn ${yen(sum(due,t=>t.total))}</p>`+bills.map(t=>`<div class="sep"><div class="row"><b>${esc(t.store)}</b><b>${yen(t.total)}</b></div><p class="small muted">${esc(t.pending)} · ${dm(t.date)}${/^https:\/\/drive\.google\.com\/open\?id=/.test(t.source) ? ` · <a href="${esc(t.source)}" target="_blank" rel="noopener noreferrer">Xem ảnh</a>` : ` · ${esc(t.source)}`}${t.review ? ` · ${esc(t.review)}` : ""}</p>
+      <div class="row"><button class="link" data-pay="${esc(t.id)}">${t.pending==="Cần xác nhận thanh toán" ? "Xác nhận thanh toán" : "Ghi sổ"}</button>${t.pending!=="Nạp ví"?`<button class="link" data-join="${esc(t.id)}">Gộp</button>`:""}<button class="link" data-skip="${esc(t.id)}">Bỏ qua</button></div></div>`).join("");
     const fresh=joins.filter(j=>j.auto&&!j.seen).sort((a,b)=>b.mergedAt-a.mergedAt);
     const from=(s,a)=>[/^http/.test(s)?"Ảnh hóa đơn":s,accLabel(a)].filter(Boolean).join(" · ");
     $("auto").hidden=!fresh.length;$("auto-count").textContent=fresh.length;
@@ -1478,7 +1502,7 @@
     if(d.say)return dictate(d.say,b);
     const item=[...report.tx,...(report.pending||[])].find(t=>t.id===(d.join||d.pay||d.separate));
     if(d.join&&item)return chooseJoin(item);
-    if(d.pay&&item)return openTx({...item,id:"",billId:item.id,date:today(),kind:item.pending==="Nạp ví"?"Chuyển":item.pending==="Tiền vào"?"Thu":"Chi"});
+    if(d.pay&&item)return openTx({...item,id:"",billId:item.id,date:item.pending==="Cần xác nhận thanh toán" ? item.date : today(),kind:item.pending==="Nạp ví"?"Chuyển":item.pending==="Tiền vào"?"Thu":"Chi"});
     if(d.skip&&!confirm("Bỏ qua thông báo này và lưu trong DaXoa?"))return;
     if(d.undo&&!confirm("Tách thành hai khoản riêng? Cả hai sẽ được tính vào chi tiêu."))return;
     run(b,"…",async()=>{
