@@ -523,6 +523,18 @@
       <label class="field"><span>Web App URL (Apps Script)</span><input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/…/exec" /></label>
       <label class="field"><span>Mã PIN gia đình</span><input type="password" id="cfg-pin" autocomplete="off" /></label>
       <button class="btn" id="setupBtn" onclick="saveSetup()">Kết nối</button></div></details>
+    <div class="card stack" id="release-info">
+      <b>Thông tin ứng dụng</b>
+      <div class="row"><span>Giao diện</span><b id="web-build">v6.1.6</b></div>
+      <div class="row"><span>Máy chủ</span><b id="server-build">Chưa kết nối</b></div>
+      <div class="small muted" id="build-state">Cập nhật ngày 02/01/2027</div>
+      <details><summary>Lịch sử cập nhật</summary>
+        <p class="small">6.1.6 · Phân loại lại sau khi gộp, hiển thị phiên bản.</p>
+        <p class="small">6.1.5 · Đọc nhiều giao dịch trên ảnh Google Wallet.</p>
+        <p class="small">6.1.4 · Đối chiếu giao dịch trùng từ email.</p>
+        <p class="small">6.1.3 · Quét nền ngay khi nhận ảnh.</p>
+      </details>
+    </div>
   </section>
 <div id="summary-slot"></div>
 </main>
@@ -796,6 +808,7 @@
   }
 
   /* ---------- Tải & hiển thị báo cáo ---------- */
+  let tagging=false;
   async function loadReport() {
     $("demo-note").hidden = !!API_URL; $("load-error").hidden = true;
     if (!API_URL) { report = emptyReport(); return render(); }
@@ -805,6 +818,10 @@
       const d = await call("report", { month });
       if (seq !== loadSeq) return;
       if(!(d.version>6 || d.version===6 && d.revision>=1))throw Error("Hãy triển khai Code.gs v6.1 trước khi dùng giao diện mới");
+      if(d.needsTags && !tagging){
+        tagging=true;
+        call("reconcileTags").then(r=>{if(r.changed)return loadReport()}).catch(()=>toast("Chưa phân loại lại được. Khoản chưa rõ vẫn chờ xác nhận.")).finally(()=>{tagging=false});
+      }
       report = d; month = d.month === d.currentMonth ? "" : d.month; render();
     } catch (err) {
       if (seq !== loadSeq) return;
@@ -820,7 +837,10 @@
   const accLabel = id => { const a = accOf(id); return a ? a.name : ""; };
 
   function render() {
-    const d = report;paintCategories();drawInbox();if(page==="summary")renderSummary();
+    const d = report;
+    $("server-build").textContent=d.build ? "v"+d.build : API_URL ? "Chưa có thông tin" : "Chưa kết nối";
+    $("build-state").textContent="Giao diện · 02/01/2027"+(d.released?" · Máy chủ · "+d.released:"")+(API_URL && d.compat!==1?" · Kiểm tra tương thích, hãy cập nhật máy chủ và tải lại trang.":d.build && "v"+d.build!==$("web-build").textContent?" · Hai phiên bản khác nhau. Hãy tải lại trang.":"");
+    paintCategories();drawInbox();if(page==="summary")renderSummary();
     all("[data-month]", x => x.textContent = `Tháng ${+d.month.slice(5)}, ${d.month.slice(0, 4)}`);
     all('[data-step="-1"]', b => b.disabled = d.month <= d.firstMonth);
     all('[data-step="1"]', b => b.disabled = d.month >= d.currentMonth);
