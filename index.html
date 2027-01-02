@@ -783,7 +783,7 @@
     connectView(); toast("Hãy nhập Web App URL và mã PIN trước"); return true;
   }
   async function call(action, body = {}) {
-    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ pin: PIN_CODE, action, ...body }) });
+    const res = await fetch(API_URL, { method: "POST", keepalive: action === "scanReceiptsNow", body: JSON.stringify({ pin: PIN_CODE, action, ...body }) });
     let j; try { j = await res.json(); } catch (e) { throw new Error("Web App chưa trả lời đúng, hãy kiểm tra URL và quyền truy cập"); }
     if (j.status === "error") throw new Error(j.message);
     return j;
@@ -1220,6 +1220,13 @@
           const image = await shrink(job.file, 1400, 3000, 0.83);
           if (job.api !== API_URL) throw Error("Kết nối sổ đã đổi.");
           await call("queueReceipt", {id: job.id, image, payer: job.payer, note: job.note});
+          // Yêu cầu nhỏ chạy độc lập, ảnh đã được lưu trong hàng đợi trên máy chủ.
+          const scanUrl = job.api;
+          call("scanReceiptsNow").then(() => {
+            if (scanUrl === API_URL && !document.hidden) loadReport();
+          }).catch(() => {
+            if (scanUrl === API_URL) toast("Ảnh đã lưu. Lịch dự phòng sẽ kiểm tra lại nếu cần.");
+          });
           receiptUploads.splice(receiptUploads.indexOf(job), 1);
           sent++;
         } catch (err) {
@@ -1230,16 +1237,16 @@
     } finally {
       uploadingReceipts = false;
       status.textContent = [
-        sent ? `Đã nhận ${sent} ảnh. AI sẽ phân loại cho bạn.` : "",
+        sent ? `Đã nhận ${sent} ảnh. Đã gửi yêu cầu quét nền.` : "",
         receiptUploads.length ? `${receiptUploads.length} ảnh chưa gửi được.` : ""
       ].filter(Boolean).join(" ");
-      if (sent) { toast(`Đã nhận ${sent} ảnh. AI sẽ phân loại cho bạn.`); loadReport(); }
+      if (sent) { toast(`Đã nhận ${sent} ảnh. Đã gửi yêu cầu quét nền.`); loadReport(); }
     }
   }
   let receiptPoll;
   function scheduleReceiptPoll() {
     clearTimeout(receiptPoll);
-    if (report?.receiptQueue && !document.hidden) receiptPoll = setTimeout(loadReport, 30000);
+    if (report?.receiptQueue && !document.hidden) receiptPoll = setTimeout(loadReport, 15000);
   }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && API_URL) loadReport();
